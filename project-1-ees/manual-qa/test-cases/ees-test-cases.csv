@@ -1,0 +1,4 @@
+﻿TC_ID,Module,Sub_Module,Priority,Technique,Precondition,Test_Steps,Test_Data,Expected_Result,Actual_Result,Status,Bug_ID,Notes
+EES-PERIOD-001,평가 차수,상태 전이,P0,State Transition,ROLE_ADMIN 로그인 및 PLANNED 상태 차수 존재,"1. 평가 차수 관리 화면 이동 2. PLANNED 차수에서 곧바로 CLOSED 상태로 변경 시도",status=CLOSED (skip IN_PROGRESS),비허용 상태 전이 차단 및 안내 메시지 노출(DB 상태 PLANNED 유지),,Not Run,,역행/건너뛰기 케이스 추가 확장 예정
+EES-RBAC-001,권한 제어,접근 통제,P0,Decision Table,ROLE_EMPLOYEE 계정 로그인 상태,"1. 일반 사원 세션으로 관리자 전용 평가 차수/매핑 관리 URL 직접 접근 시도",GET /admin 또는 관리자 API 엔드포인트,403 Forbidden 또는 접근 거부 안내(데이터 노출/변경 없음),,Not Run,,MANAGER x EMPLOYEE 조합 매트릭스 확장 예정
+EES-GRADE-001,상대평가,LRM 등급 산정,P0,BVA,부서 인원 및 가중치/평가 점수 입력 완료,"1. 최종 등급 산정 실행 2. 등급별(S/A/B/C/D) 배정 인원 합계 확인",소수점 잔여 인원이 발생하는 부서 인원수(예: 7명/10명),배정 TO 합계가 대상 전체 인원과 100% 일치하고 500 오류 없음,,Not Run,,동점자 처리 경계 케이스 추가 예정

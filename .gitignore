@@ -1,0 +1,26 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Playwright & Test Reports
+test-results/
+playwright-report/
+reports/
+*.zip
+*.har
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+*.local.json
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
