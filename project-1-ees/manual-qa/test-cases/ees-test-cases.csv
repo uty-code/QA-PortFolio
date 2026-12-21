@@ -2,7 +2,7 @@
 EES-AUTH-001,인증/가입,정상 로그인,P0,EP,서버 기동 및 4종 역할 계정 활성,"1. /login 접속 2. ADMIN/EXECUTIVE/MANAGER/USER 각 계정으로 로그인",사번 1000/1041/1001/1002 (비밀번호는 README 참조),각 계정 로그인 성공 후 권한에 맞는 메인/대시보드 화면 이동 및 세션 생성,,Not Run,,
 EES-AUTH-002,인증/가입,로그인 실패,P1,EP,로그아웃 상태,"1. 유효한 사번과 잘못된 비밀번호 입력 2. 로그인 시도",사번 1002 / 오답 비밀번호,로그인 거부 및 오류 메시지 노출(내부 스택트레이스 미노출),,Not Run,,
 EES-AUTH-003,인증/가입,회원가입 형식 검증,P1,EP,비인증 상태 /register 접속,"1. 전화번호 하이픈 누락 또는 잘못된 이메일 입력 2. 등록 신청 클릭",phone=01011112222 / email=invalid-email,서버 검증으로 신청 거부 및 양식 오류 안내 메시지 표시,,Not Run,,RegisterController 정규식 검증
-EES-AUTH-004,인증/가입,회원가입 비밀번호 경계값,P1,BVA,비인증 상태 /register 접속,"1. 정상 이메일·전화번호 입력 2. 비밀번호에 빈값/공백/1자리 입력 후 신청",password="" / " " / "1",최소 길이·공백 정책 위반으로 신청 거부(미차단 시 결함 등록),,Not Run,,R-05 정적 리뷰 결함 후보
+EES-AUTH-004,인증/가입,회원가입 비밀번호 경계값,P1,BVA,비인증 상태 /register 접속,"1. 정상 이메일·전화번호 입력 2. 비밀번호에 빈값/공백/1자리 입력 후 신청","password="""" / "" "" / ""1""",최소 길이·공백 정책 위반으로 신청 거부(미차단 시 결함 등록),"minlength=4 제거 후 password=1로 신청 시 POST /register 302 통과 및 관리자 승인 대기(/employees/pending)에 1043, 1044 실제 DB 적재(추가로 이메일 중복 및 거절 버튼 URL 불일치 발견)",Fail,SCRUM-9,R-05 정적 리뷰 결함 후보
 EES-PERIOD-001,평가 차수,일정 유효성 경계값,P1,BVA,ROLE_ADMIN 로그인 상태,"1. /eval/periods/new 접속 2. 종료일을 시작일 하루 전으로 설정 후 저장",startDate=2099-06-02 / endDate=2099-06-01,저장 차단 및 "종료일은 시작일보다 이후여야 합니다." 안내 노출,,Not Run,,테스트 전용 2099년 차수 사용
 EES-PERIOD-002,평가 차수,비허용 상태 전이 차단,P0,State Transition,ROLE_ADMIN 로그인 및 테스트용 PLANNED 차수 존재,"1. PLANNED 차수에서 COMPLETED 또는 CLOSED로 직접 상태 전이 요청",POST /eval/periods/{id}/transition?newStatus=CLOSED,전이 차단 및 허용 경로(PLANNED→IN_PROGRESS→COMPLETED→CLOSED) 오류 메시지 노출,,Not Run,,
 EES-PERIOD-003,평가 차수,진행 중 차수 중복 차단,P0,State Transition,이미 IN_PROGRESS 상태인 차수 1건 존재,"1. 다른 PLANNED 차수를 IN_PROGRESS로 전이 시도",newStatus=IN_PROGRESS,중복 진행 차단 및 기존 진행 차수명 포함 안내 메시지 노출,,Not Run,,
