@@ -12,14 +12,17 @@
 | **도구/관점 (With)** | 이중 탭 동시 수정, 빠른 연속 클릭, 브라우저 뒤로가기, DevTools Slow 3G |
 | **발견 대상 (To discover)** | 중복 제출, 낙관적 락 충돌 메시지 누락, 입력 데이터 유실, 500 에러 노출 |
 | **시간 박스** | 45분 |
-| **실행 일시 / 환경** | *(YYYY-MM-DD / Chrome 최신 / Windows 11)* |
+| **실행 일시 / 환경** | 2026-12-21 ~ 2026-12-22 / Chrome 최신 / Windows 11 (`http://localhost:8080`) |
 
 ### 세션 메모 (탐색 중 발견 사항)
-- *(기록 예정)*
+- 자가평가(`mappingId=641`)에서 DevTools로 HTML `min`/`max` 제거 후 `-10`, `999` 제출 시 서버 검증 없이 DB 원값 적재 확인 (`SCRUM-6`)
+- 최종 등급 목록(`1016 서비스1`, 2차평가 `-`·상태 `대기`)과 폼 상단(`평가가 제출된 상태입니다.` 초록 배너) 간 상태 불일치 확인 (`SCRUM-7`)
+- 평가 차수(`periodId=31`) 및 자가평가(`mappingId=641`) 이중 탭 동시 수정 시 500 에러 없이 낙관적 락 충돌 알림 출력 및 선행 저장 데이터 보존 확인 (`EES-PERIOD-005`, `EES-EVAL-006` `Pass`)
+- 회원가입(`/register`) 탐색 중 `minlength="4"` 우회 1자리 비밀번호 DB 적재(`SCRUM-9`)와 함께 동일 이메일·전화번호 중복 적재 및 승인 대기 화면(`pending.html`) 거절 버튼 URL 불일치 추가 발견
 
 ### 발견 결함 / 후속 TC
-- Bug ID: *(예: EES-12)*
-- 추가된 회귀 TC: *(예: EES-EVAL-015)*
+- Bug ID: `SCRUM-6` (`BUG-002`), `SCRUM-7` (`BUG-003`), `SCRUM-9` (`BUG-005`)
+- 추가된 회귀 TC / 후속 항목: `EES-EVAL-003/004`, `EES-GRADE-001`, `EES-AUTH-004` (+ 이메일 중복·승인/거절 URL 불일치 후속 검증)
 
 ---
 
@@ -31,11 +34,13 @@
 | **도구/관점 (With)** | 시크릿 창 다중 세션, DevTools Network 요청 재전송, 타인 ID 치환 |
 | **발견 대상 (To discover)** | 타인 평가 데이터 조회/수정 가능 여부(IDOR), 권한 거부 시 민감 정보 노출 |
 | **시간 박스** | 30분 |
-| **실행 일시 / 환경** | *(YYYY-MM-DD / Chrome 최신 / Windows 11)* |
+| **실행 일시 / 환경** | 2026-12-21 ~ 2026-12-22 / Chrome 최신 / Windows 11 (`http://localhost:8080`) |
 
 ### 세션 메모 (탐색 중 발견 사항)
-- *(기록 예정)*
+- 팀장(`1001`, `ROLE_MANAGER`) 사이드바에는 숨겨진 `/eval/periods`에 URL 직접 접근 성공 → 테스트 차수 생성·삭제 통과 확인 (`SCRUM-5`)
+- 팀장(`1001`)으로 `/eval/evaluators?periodId=31` 접속 시 `정합성 검사`는 관리자 제한이나, 파괴적 `일괄 초기화` 버튼이 차단 없이 통과하여 DX전략팀 매핑 18건 전량 삭제 확인 (`SCRUM-10`)
+- 임원(`1041`, DX본부) 계정으로 타 본부 직원 `1021 인사1`(`mappingId=697`) 최종 등급 폼 URL 변조 시 `200 OK` 열람 및 수정 가능 폼 노출, 추가로 `SELF` 매핑(`mappingId=641`)도 `200 OK` 열람 확인 (`SCRUM-8`)
 
 ### 발견 결함 / 후속 TC
-- Bug ID:
-- 추가된 회귀 TC:
+- Bug ID: `SCRUM-5` (`BUG-001`), `SCRUM-8` (`BUG-004`), `SCRUM-10` (`BUG-006`)
+- 추가된 회귀 TC / 후속 항목: `EES-RBAC-002`, `EES-RBAC-003`, `EES-RBAC-006` (Phase 3 Postman & Phase 4 Playwright 자동 회귀 대상)
