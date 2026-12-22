@@ -18,6 +18,7 @@ reports/
 .env.*
 !.env.example
 *.local.json
+ees-local.environment.json
 
 # IDE & OS
 .vscode/

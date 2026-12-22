@@ -1,0 +1,1170 @@
+{
+  "info": {
+    "_postman_id": "7770c398-abac-47d2-bb1a-af66f99ac980",
+    "name": "EES API QA Suite",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "46811050",
+    "_collection_link": "https://go.postman.co/collection/46811050-7770c398-abac-47d2-bb1a-af66f99ac980?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "01. Health & Unauthenticated",
+      "item": [
+        {
+          "name": "Health Check",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"상태 코드는 200 OK\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"서버 상태는 UP이고 내부 상세정보(components)는 미노출\", function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql(\"UP\");",
+                  "    pm.expect(body.components).to.be.undefined;",
+                  "});",
+                  "",
+                  ""
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/internal-monitor/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "internal-monitor",
+                "health"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Unauthenticated GET /eval/periods (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"비인증 API 요청은 401 Unauthorized 반환\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/eval/periods",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "eval",
+                "periods"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02. Auth & Validation",
+      "item": [
+        {
+          "name": "GET /login (CSRF 추출)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"로그인 페이지 200 OK\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const html = pm.response.text();",
+                  "const match = html.match(/name=\"_csrf\"[^>]*value=\"([^\"]+)\"/) || html.match(/value=\"([^\"]+)\"[^>]*name=\"_csrf\"/);",
+                  "",
+                  "pm.test(\"CSRF 토큰 추출 성공\", function(){",
+                  "    pm.expect(match).to.not.be.null;",
+                  "});",
+                  "",
+                  "if(match){",
+                  "    pm.environment.set(\"csrfToken\", match[1]);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[EES-AUTH-002] POST /login 오답 비밀번호",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[EES-AUTH-002] 로그인 실패 시 302 -> /login?error=invalid 리다이렉트\", function () {",
+                  "    pm.response.to.have.status(302);",
+                  "    pm.expect(pm.response.headers.get(\"Location\")).to.include(\"/login?error=invalid\");",
+                  "});",
+                  "",
+                  "pm.test(\"에러 응답에 내부 예외(스택트레이스) 미노출\", function () {",
+                  "    pm.expect(pm.response.text()).to.not.include(\"Exception\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "1011"
+                },
+                {
+                  "key": "password",
+                  "value": "wrong-password"
+                },
+                {
+                  "key": "_csrf",
+                  "value": "{{csrfToken}}"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "login"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03. RBAC - ROLE_USER (1011)",
+      "item": [
+        {
+          "name": "GET /login (CSRF 추출) Copy",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"로그인 페이지 200 OK\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const html = pm.response.text();",
+                  "const match = html.match(/name=\"_csrf\"[^>]*value=\"([^\"]+)\"/) || html.match(/value=\"([^\"]+)\"[^>]*name=\"_csrf\"/);",
+                  "",
+                  "pm.test(\"CSRF 토큰 추출 성공\", function(){",
+                  "    pm.expect(match).to.not.be.null;",
+                  "});",
+                  "",
+                  "if(match){",
+                  "    pm.environment.set(\"csrfToken\", match[1]);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /login as ROLE_USER (1011)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"일반 사원(1011) 로그인 성공 및 대시보드 진입\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.text()).to.include(\"EES Dashboard\");",
+                  "});",
+                  "",
+                  "// 로그인 성공 후 Spring Security가 새 CSRF 토큰을 발급하므로 <meta name=\"_csrf\">에서 갱신",
+                  "const html = pm.response.text();",
+                  "const match = html.match(/name=\"_csrf\"[^>]*content=\"([^\"]+)\"/) || html.match(/content=\"([^\"]+)\"[^>]*name=\"_csrf\"/);",
+                  "pm.test(\"로그인 후 새 CSRF 토큰 갱신 성공\", function () {",
+                  "    pm.expect(match).to.not.be.null;",
+                  "});",
+                  "if (match) {",
+                  "    pm.environment.set(\"csrfToken\", match[1]);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "1011"
+                },
+                {
+                  "key": "password",
+                  "value": "1234"
+                },
+                {
+                  "key": "_csrf",
+                  "value": "{{csrfToken}}"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[EES-RBAC-001] USER GET /eval/periods (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[EES-RBAC-001] 일반 사원은 /eval/periods 접근 시 403 차단\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/eval/periods",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "eval",
+                "periods"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[EES-RBAC-001] USER GET /eval/evaluators (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[EES-RBAC-001] 일반 사원은 /eval/evaluators 접근 시 403 차단\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/eval/evaluators",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "eval",
+                "evaluators"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /logout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"로그아웃 성공 확인 (200 + 로그아웃 메시지)\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.text()).to.include(\"성공적으로 로그아웃되었습니다\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "logout"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04. MANAGER (1001)",
+      "item": [
+        {
+          "name": "GET /login (CSRF 추출) Copy",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"로그인 페이지 200 OK\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const html = pm.response.text();",
+                  "const match = html.match(/name=\"_csrf\"[^>]*value=\"([^\"]+)\"/) || html.match(/value=\"([^\"]+)\"[^>]*name=\"_csrf\"/);",
+                  "",
+                  "pm.test(\"CSRF 토큰 추출 성공\", function(){",
+                  "    pm.expect(match).to.not.be.null;",
+                  "});",
+                  "",
+                  "if(match){",
+                  "    pm.environment.set(\"csrfToken\", match[1]);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /login as ROLE_MANAGER (1001)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"팀장(1001) 로그인 성공 및 대시보드 진입\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.text()).to.include(\"EES Dashboard\");",
+                  "});",
+                  "",
+                  "// 로그인 성공 후 Spring Security가 새 CSRF 토큰을 발급하므로 <meta name=\"_csrf\">에서 갱신",
+                  "const html = pm.response.text();",
+                  "const match = html.match(/name=\"_csrf\"[^>]*content=\"([^\"]+)\"/) || html.match(/content=\"([^\"]+)\"[^>]*name=\"_csrf\"/);",
+                  "pm.test(\"로그인 후 새 CSRF 토큰 갱신 성공\", function () {",
+                  "    pm.expect(match).to.not.be.null;",
+                  "});",
+                  "if (match) {",
+                  "    pm.environment.set(\"csrfToken\", match[1]);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "1001"
+                },
+                {
+                  "key": "password",
+                  "value": "1234"
+                },
+                {
+                  "key": "_csrf",
+                  "value": "{{csrfToken}}"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[SCRUM-10 대조] MANAGER GET /eval/evaluators/validate (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[SCRUM-10 대조] 팀장은 정합성 검사(/validate) 호출 시 403 차단\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/eval/evaluators/validate?periodId=31",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "eval",
+                "evaluators",
+                "validate"
+              ],
+              "query": [
+                {
+                  "key": "periodId",
+                  "value": "31"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[EES-EVAL-005] 비숫자 점수(abc) 예외 처리",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[EES-EVAL-005] 비숫자 입력 시 500 에러 없이 200 리다이렉트\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"[EES-EVAL-005] 오류 알림(alert-danger) 노출 확인\", function () {",
+                  "    pm.expect(pm.response.text()).to.include(\"alert-danger\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "mappingId",
+                  "value": "641"
+                },
+                {
+                  "key": "score_243",
+                  "value": "abc"
+                },
+                {
+                  "key": "version_243",
+                  "value": "0"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/eval/my-evaluation/submit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "eval",
+                "my-evaluation",
+                "submit"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "logout"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"로그아웃 성공 확인 (200 + 로그아웃 메시지)\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.text()).to.include(\"성공적으로 로그아웃되었습니다\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05. EXECUTIVE (1041)",
+      "item": [
+        {
+          "name": "GET /login (CSRF 추출) Copy",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"로그인 페이지 200 OK\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const html = pm.response.text();",
+                  "const match = html.match(/name=\"_csrf\"[^>]*value=\"([^\"]+)\"/) || html.match(/value=\"([^\"]+)\"[^>]*name=\"_csrf\"/);",
+                  "",
+                  "pm.test(\"CSRF 토큰 추출 성공\", function(){",
+                  "    pm.expect(match).to.not.be.null;",
+                  "});",
+                  "",
+                  "if(match){",
+                  "    pm.environment.set(\"csrfToken\", match[1]);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /login as ROLE_EXECUTIVE (1041)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"임원(1041) 로그인 성공 및 대시보드 진입\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.text()).to.include(\"EES Dashboard\");",
+                  "});",
+                  "",
+                  "// 로그인 성공 후 Spring Security가 새 CSRF 토큰을 발급하므로 <meta name=\"_csrf\">에서 갱신",
+                  "const html = pm.response.text();",
+                  "const match = html.match(/name=\"_csrf\"[^>]*content=\"([^\"]+)\"/) || html.match(/content=\"([^\"]+)\"[^>]*name=\"_csrf\"/);",
+                  "pm.test(\"로그인 후 새 CSRF 토큰 갱신 성공\", function () {",
+                  "    pm.expect(match).to.not.be.null;",
+                  "});",
+                  "if (match) {",
+                  "    pm.environment.set(\"csrfToken\", match[1]);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "1041"
+                },
+                {
+                  "key": "password",
+                  "value": "1234"
+                },
+                {
+                  "key": "_csrf",
+                  "value": "{{csrfToken}}"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[EES-RBAC-005] EXECUTIVE GET /eval/my-evaluation (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[EES-RBAC-005] 임원은 자가평가(/eval/my-evaluation) 접근 시 403 차단\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/eval/my-evaluation",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "eval",
+                "my-evaluation"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "logout"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"로그아웃 성공 확인 (200 + 로그아웃 메시지)\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.text()).to.include(\"성공적으로 로그아웃되었습니다\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "06. ADMIN (1000)",
+      "item": [
+        {
+          "name": "GET /login (CSRF 추출) Copy",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"로그인 페이지 200 OK\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const html = pm.response.text();",
+                  "const match = html.match(/name=\"_csrf\"[^>]*value=\"([^\"]+)\"/) || html.match(/value=\"([^\"]+)\"[^>]*name=\"_csrf\"/);",
+                  "",
+                  "pm.test(\"CSRF 토큰 추출 성공\", function(){",
+                  "    pm.expect(match).to.not.be.null;",
+                  "});",
+                  "",
+                  "if(match){",
+                  "    pm.environment.set(\"csrfToken\", match[1]);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /login as ROLE_ADMIN (1000)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"관리자(1000) 로그인 성공 및 대시보드 진입\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.text()).to.include(\"EES Dashboard\");",
+                  "});",
+                  "",
+                  "// 로그인 성공 후 Spring Security가 새 CSRF 토큰을 발급하므로 <meta name=\"_csrf\">에서 갱신",
+                  "const html = pm.response.text();",
+                  "const match = html.match(/name=\"_csrf\"[^>]*content=\"([^\"]+)\"/) || html.match(/content=\"([^\"]+)\"[^>]*name=\"_csrf\"/);",
+                  "pm.test(\"로그인 후 새 CSRF 토큰 갱신 성공\", function () {",
+                  "    pm.expect(match).to.not.be.null;",
+                  "});",
+                  "if (match) {",
+                  "    pm.environment.set(\"csrfToken\", match[1]);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "1000"
+                },
+                {
+                  "key": "password",
+                  "value": "admin123"
+                },
+                {
+                  "key": "_csrf",
+                  "value": "{{csrfToken}}"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[EES-RBAC-004] ADMIN POST /eval/my-evaluation/submit (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[EES-RBAC-004] 관리자는 자가평가 제출 시 403 차단\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "mappingId",
+                  "value": "641"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/eval/my-evaluation/submit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "eval",
+                "my-evaluation",
+                "submit"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[EES-PERIOD-001] 종료일이 시작일보다 빠름 차단",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[EES-PERIOD-001] 종료일이 시작일보다 빠르면 생성 차단\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.text()).to.include(\"종료일은 시작일보다 이후여야 합니다\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest",
+                "disabled": true
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "periodYear",
+                  "value": "2099"
+                },
+                {
+                  "key": "periodName",
+                  "value": "InvalidDate"
+                },
+                {
+                  "key": "startDate",
+                  "value": "2099-06-02"
+                },
+                {
+                  "key": "endDate",
+                  "value": "2099-06-01"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/eval/periods",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "eval",
+                "periods"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[EES-PERIOD-002] 비허용 상태 전이(PLANNED -> CLOSED) 차단",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[EES-PERIOD-002] PLANNED -> CLOSED 건너뛰기 전이 차단\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.text()).to.include(\"유효하지 않은 상태 전이\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "newStatus",
+                  "value": "CLOSED"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/eval/periods/31/transition",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "eval",
+                "periods",
+                "31",
+                "transition"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[EES-PERIOD-003] 진행 중 차수 중복 차단",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[EES-PERIOD-003] 이미 IN_PROGRESS 차수가 있으면 중복 시작 차단\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.text()).to.include(\"이미 존재합니다\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "newStatus",
+                  "value": "IN_PROGRESS"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/eval/periods/31/transition",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "eval",
+                "periods",
+                "31",
+                "transition"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "logout"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"로그아웃 성공 확인 (200 + 로그아웃 메시지)\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.text()).to.include(\"성공적으로 로그아웃되었습니다\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
