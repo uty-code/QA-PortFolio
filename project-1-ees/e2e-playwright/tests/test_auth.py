@@ -19,7 +19,7 @@ from pages.login_page import LoginPage
             "1011",
             "나의 대시보드",
             marks=pytest.mark.xfail(
-                reason="BUG-007: dashboard_emp.html의 history.period_name 오타로 일반 사원 대시보드 500 발생"
+                reason="SCRUM-11 / BUG-007: dashboard_emp.html의 history.period_name 오타로 일반 사원 대시보드 500 발생"
             ),
         ),
     ],

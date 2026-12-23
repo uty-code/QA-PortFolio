@@ -28,7 +28,7 @@ e2e-playwright/
 | 테스트 파일 | 마커 | 연관 TC / 결함 | 건수 | 핵심 검증 포인트 |
 | :--- | :--- | :--- | :---: | :--- |
 | `tests/test_env_smoke.py` | `env` | 환경 확인 | 1 | 외부 서버 없이 Playwright + Chromium 구동 검증 |
-| `tests/test_auth.py` | `smoke` | `EES-AUTH-001` (`BUG-007`), `EES-AUTH-002` | 5 | `@pytest.mark.parametrize`로 `ADMIN`/`EXECUTIVE`/`MANAGER`/`USER` 4종 로그인 + 오답 비밀번호 오류 안내 (`USER 1011`은 `xfail` 마킹) |
+| `tests/test_auth.py` | `smoke` | `EES-AUTH-001` (`SCRUM-11 / BUG-007`), `EES-AUTH-002` | 5 | `@pytest.mark.parametrize`로 `ADMIN`/`EXECUTIVE`/`MANAGER`/`USER` 4종 로그인 + 오답 비밀번호 오류 안내 (`USER 1011`은 `xfail` 마킹) |
 | `tests/test_register.py` | `regression` | `EES-AUTH-003` | 2 | `form.noValidate = true`로 HTML5 기본 검증을 우회해 백엔드 정규식 차단 검증 (DB 오염 0건) |
 | `tests/test_evaluation.py` | `regression` | `EES-EVAL-001`, `EES-EVAL-002` | 3 | 정상(`80`) · 경계값(`0`/`100`) 제출 및 재진입 DB 반영 확인 후 `try/finally`로 원래 점수 자동 원복 |
 | `tests/test_rbac_regression.py` | `rbac` | `EES-RBAC-005`, `EES-RBAC-002` (`SCRUM-5`) | 2 | 임원 자가평가 접근 차단 검증 + 팀장 `/eval/periods` 접근 차단 `xfail` 회귀 가드 |
@@ -57,13 +57,13 @@ Start-Process .\reports\report.html
 ## 최종 실행 결과 요약 (2026-12-24)
 
 - **총 13개 테스트:** **`11 passed` / `2 xfailed` / `0 failed`**
-  - `XFAIL #1`: `test_login_all_roles_success[USER-1011]` — **`BUG-007`** (일반 사원 대시보드 `history.period_name` SpEL 500 크래시)
+  - `XFAIL #1`: `test_login_all_roles_success[USER-1011]` — **`SCRUM-11` / `BUG-007`** (일반 사원 대시보드 `history.period_name` SpEL 500 크래시)
   - `XFAIL #2`: `test_manager_blocked_from_eval_periods_regression` — **`SCRUM-5` / `BUG-001`** (팀장 `/eval/periods` RBAC 미차단)
 - **리포트 경로:** `reports/report.html` (`--self-contained-html`, gitignored)
 - **Trace 경로:** `test-results/` (`--tracing=retain-on-failure`, 실패 시 자동 저장)
 
 ## 주요 QA 성과
 
-1. **자동화로 실전 P0 결함(`BUG-007`) 조기 발견:** 4종 역할 `@pytest.mark.parametrize` 로그인 자동화를 실행하던 중, 과거 평가 이력이 있는 일반 사원(`1011`)의 `/dashboard` 진입 시 `dashboard_emp.html(L194)`의 `history.period_name` 오타(`MyRecentGradeDTO.periodName` 불일치)로 인한 HTTP 500 크래시·검정 화면을 자동으로 검출하고 `xfail` 회귀 테스트로 등록했습니다.
-2. **살아있는 회귀 가드(`xfail`) 운용:** 미수정 결함(`SCRUM-5`, `BUG-007`)을 삭제하거나 CI를 빨간불로 막는 대신 `pytest.mark.xfail`로 관리하여, 패치 배포 시 `XPASS`로 자동 검증 전환되도록 설계했습니다.
+1. **자동화로 실전 P0 결함(`SCRUM-11 / BUG-007`) 조기 발견:** 4종 역할 `@pytest.mark.parametrize` 로그인 자동화를 실행하던 중, 과거 평가 이력이 있는 일반 사원(`1011`)의 `/dashboard` 진입 시 `dashboard_emp.html(L194)`의 `history.period_name` 오타(`MyRecentGradeDTO.periodName` 불일치)로 인한 HTTP 500 크래시·검정 화면을 자동으로 검출하고 `xfail` 회귀 테스트로 등록했습니다.
+2. **살아있는 회귀 가드(`xfail`) 운용:** 미수정 결함(`SCRUM-5`, `SCRUM-11 / BUG-007`)을 삭제하거나 CI를 빨간불로 막는 대신 `pytest.mark.xfail`로 관리하여, 패치 배포 시 `XPASS`로 자동 검증 전환되도록 설계했습니다.
 3. **테스트 멱등성 및 DB 원복 보장:** 실제 DB 값을 수정하는 `EES-EVAL-001/002` 테스트는 기존 점수를 백업한 뒤 `try/finally` 블록에서 성공·실패와 무관하게 원래 점수로 자동 원복합니다.
