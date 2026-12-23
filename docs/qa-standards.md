@@ -34,3 +34,39 @@
 | **경계값 분석 (BVA)** | 결함이 집중되는 경계 조건 집중 검증 | 최소/최대 점수 경계, LRM 상대평가 TO 반올림 경계 및 동점자 |
 | **결정 테이블 (Decision Table)** | 조건 조합에 따른 서로 다른 동작·권한 누락 방지 | `역할(ADMIN/MANAGER/EMPLOYEE) × 평가 차수 상태 × 매핑 관계` |
 | **상태 전이 (State Transition)** | 상태 변화 규칙 및 비허용 전이 차단 검증 | `PLANNED → IN_PROGRESS → CLOSED` 역행/건너뛰기 차단 |
+
+---
+
+## 4. Jira 결함 티켓 표준 양식 (`QA Testing` / `SCRUM`)
+
+기존 등록 결함(`SCRUM-5 ~ SCRUM-9`)과 일관된 추적성을 유지하기 위해 아래 형식을 사용한다.
+
+- **프로젝트 / 유형 / 스프린트:** `QA Testing` (`SCRUM`) / `버그` / `SCRUM Sprint 0`
+- **요약(제목):** `[모듈명] 핵심 결함 내용 (원인/유형 요약)` *(※ `[BUG-XXX]` 접두사 미사용)*
+- **우선 순위:** `Highest` / `High` / `Medium` / `Low`
+- **레이블:** `<결함 유형 PascalCase>` + `Severity-<Critical|High|Medium|Low>` + `<연관 TC_ID>`
+- **설명 (Markdown 6개 섹션 고정):**
+
+```markdown
+### 1. 사전 조건 (Pre-conditions)
+- 환경: Windows 11 / Chrome (또는 Playwright E2E) / http://localhost:8080
+- 계정: ...
+- 대상: ...
+
+### 2. 재현 절차 (Steps to Reproduce)
+1. ...
+2. ...
+
+### 3. 기대 결과 (Expected Result)
+- ...
+
+### 4. 실제 결과 (Actual Result)
+- ...
+
+### 5. 1차 원인 추정 (Root Cause)
+- `파일명`(L라인): 핵심 원인 설명
+- 권장 조치: ...
+
+### 6. 증빙 자료
+- 첨부 파일 목록 및 자동화/데이터 원복 메모
+```
