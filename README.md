@@ -15,7 +15,7 @@
 
 | 프로젝트 | 대상 | 검증 영역 | 상태 |
 | :--- | :--- | :--- | :--- |
-| **[Project 1](./project-1-ees/)** | [EES 사원 평가 시스템](https://github.com/uty-code/eval-project) | 수동 TC 28건(ISTQB 4대 기법) · Jira 결함 10건 · Postman/Newman API · MSSQL 정합성 · Playwright E2E | 완료 (TC 28건: `Pass 15 · Fail 12 · Blocked 1` · 결함 10건 · API 37 Assert · Playwright 13건(E2E 12 + 환경 스모크 1)) |
+| **[Project 1](./project-1-ees/)** | [EES 사원 평가 시스템](https://github.com/uty-code/eval-project) | 수동 TC 28건(ISTQB 4대 기법) · Jira 결함 10건(Done 2 · Open 8) · Postman/Newman API · MSSQL 정합성 · Playwright E2E | 완료 (TC 28건: `Pass 17 · Fail 10 · Blocked 1` · 결함 10건(`Done 2`) · API 37 Assert · Playwright `13 passed`) |
 | **[Project 2](./project-2-mycle/)** | 마이클(Mycle) iOS 상용 앱 (`iPhone 15`) | 명세 기반 블랙박스 TC 25건 · 탐색적 테스트(모바일 인증 레이스 컨디션 · AI 챗봇 가드레일 우회 · 퍼널 이탈) · BVA · GIF/영상 | 완료 (TC 25건 · 결함 4건) |
 | **[Project 3](./project-3-ideon/)** | [IDEON (`sku-NLP-project/evaluation`)](https://github.com/sku-NLP-project/evaluation) | 3레포 팀 협업 AI 기획 챗봇 품질 평가 · `dev`/`eval`/`holdout` 분리 · PR별 A/B 회귀 검증 | 완료 (Holdout F1 `53.3% → 86.7%`, 오탐 `-60%`) |
 

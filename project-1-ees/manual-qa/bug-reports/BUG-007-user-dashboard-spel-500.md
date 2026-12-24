@@ -5,8 +5,8 @@
 | **Jira Key** | [`SCRUM-11`](https://siu4858.atlassian.net/jira/browse/SCRUM-11) |
 | **연관 TC** | `EES-AUTH-001` |
 | **Severity / Priority** | `Critical` · `Highest (P0)` |
-| **상태** | `Open (To Do)` *(수정 전)* |
-| **발견일 / 재검증일** | 2026-12-23 / *(미완료)* |
+| **상태** | `Closed (Done)` *(수정·재검증 완료)* |
+| **발견일 / 재검증일** | 2026-12-23 / **2026-12-24 (`Pass`)** |
 | **발견 환경** | Windows 11 / Chromium (Playwright E2E) / 로컬 서버(`http://localhost:8080`) / 사번 `1011` (`ROLE_USER`) |
 
 ---
@@ -40,6 +40,12 @@
   ```
   snake_case(`period_name`)를 참조하고 있어, `empStats.myRecentGrades`가 1건 이상 존재할 때 Thymeleaf SpEL 평가 실패(`Property or field 'period_name' cannot be found on object of type '...MyRecentGradeDTO'`)로 HTTP 500 크래시가 발생한다. (기존 `Map` 기반에서 Java Record로 리팩토링 시 템플릿 1곳이 누락된 전형적인 회귀 결함)
 
-## 6. 권장 조치
-- `templates/dashboard_emp.html` L194의 `${history.period_name}`을 `${history.periodName}`(또는 `${history.periodName()}`)으로 수정
-- 수정 배포 후 `project-1-ees/e2e-playwright/tests/test_auth.py`의 `USER (1011)` `xfail` 마크를 제거해 정식 회귀 테스트로 승격
+## 6. 권장 조치 및 수정 후 회귀 검증 (Re-test)
+- **적용 조치:** `templates/dashboard_emp.html` L191의 `${history.period_name}`을 `${history.periodName}`으로 수정
+- **수정 커밋:** [`uty-code/eval-project@384087b`](https://github.com/uty-code/eval-project/commit/384087b)
+- **재검증 결과 (Re-test, 2026-12-24):** **`Pass` (`Closed / Done`)**
+  - 일반 사원(`1011`, `ROLE_USER`) 로그인 후 `/dashboard` 진입 시 **`나의 대시보드`** 및 과거 평가 이력 표가 정상 렌더링됨을 확인
+  - `project-1-ees/e2e-playwright/tests/test_auth.py`의 `USER (1011)` `xfail` 마크 제거 후 Playwright 전체 **`13 passed, 0 xfailed, 0 failed`** 통과 (정식 회귀 테스트 승격 완료)
+- **재검증 증빙:**
+
+  ![BUG-007 재검증 대시보드 정상 화면](./bug-007-retest-pass-dashboard.png)

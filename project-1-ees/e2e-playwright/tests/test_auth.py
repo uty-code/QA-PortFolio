@@ -14,15 +14,7 @@ from pages.login_page import LoginPage
         ("ADMIN", "1000", "시스템 대시보드"),
         ("EXECUTIVE", "1041", "시스템 대시보드"),
         ("MANAGER", "1001", "시스템 대시보드"),
-        pytest.param(
-            "USER",
-            "1011",
-            "나의 대시보드",
-            marks=pytest.mark.xfail(
-                reason="SCRUM-11 / BUG-007: dashboard_emp.html의 history.period_name 오타로 일반 사원 대시보드 500 발생",
-                raises=AssertionError,
-            ),
-        ),
+        ("USER", "1011", "나의 대시보드"),
     ],
 )
 def test_login_all_roles_success(

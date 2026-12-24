@@ -5,8 +5,8 @@
 | **Jira Key** | [`SCRUM-5`](https://siu4858.atlassian.net/jira/browse/SCRUM-5) |
 | **연관 TC** | `EES-RBAC-002` |
 | **Severity / Priority** | `Critical` · `Highest (P0)` |
-| **상태** | `Open (To Do)` *(수정 전)* |
-| **발견일 / 재검증일** | 2026-12-21 / *(미완료)* |
+| **상태** | `Closed (Done)` *(수정·재검증 완료)* |
+| **발견일 / 재검증일** | 2026-12-21 / **2026-12-24 (`Pass`)** |
 | **발견 환경** | Windows 11 / Chrome / 로컬 서버(`http://localhost:8080`) / 사번 `1001` (`ROLE_MANAGER`) |
 
 ---
@@ -51,5 +51,11 @@
 - **권장 조치:**
   1. `EvaluationPeriodController` 클래스 또는 CUD/상태 전이/초기화 엔드포인트에 `@PreAuthorize("hasRole('ADMIN')")` 적용
   2. `eval/periods/list.html` 관리 버튼에 관리자 권한 체크(`sec:authorize="hasRole('ADMIN')"`) 추가
-- **재검증 결과 (Re-test):** *(수정 후 `403` 차단 확인 예정)*
-- **적용 완료 회귀 자동화:** Playwright `tests/test_rbac_regression.py` (`rbac` 마커, `SCRUM-5` `xfail` 회귀 가드 등록)
+- **재검증 결과 (Re-test, 2026-12-24):** **`Pass` (`Closed / Done`)**
+  - **수정 커밋:** [`uty-code/eval-project@384087b`](https://github.com/uty-code/eval-project/commit/384087b) (`EvaluationPeriodController` `@PreAuthorize("hasRole('ADMIN')")` 및 `dashboard.html` Quick Access 권한 분기 적용)
+  - **단위 테스트:** `EvaluationPeriodControllerTest` 13건 Pass
+  - **수동·자동화 재검증:** 팀장(`1001`) `/eval/periods` 접근 시 `"해당 페이지에 접근할 권한이 없습니다."` 차단 확인, `tests/test_rbac_regression.py` `xfail` 제거 후 Playwright 전체 **`13 passed, 0 xfailed, 0 failed`** 통과
+  - **재검증 증빙:**
+
+    ![BUG-001 재검증 차단 화면](./bug-001-retest-pass-403.png)
+- **적용 완료 회귀 자동화:** Playwright `tests/test_rbac_regression.py` (`rbac` 마커, 정식 회귀 테스트 승격 완료)

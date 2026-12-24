@@ -14,9 +14,9 @@
 | 영역 | 경로 | 요약 |
 | :--- | :--- | :--- |
 | **테스트 계획서** | [`manual-qa/test-plan.md`](./manual-qa/test-plan.md) | 정적 코드 리뷰 기반 6대 리스크(`R-01 ~ R-06`), 검증 범위, 데이터 안전 수칙, 진입/종료 기준 |
-| **테스트 케이스 (28건)** | [`manual-qa/test-cases/ees-test-cases.csv`](./manual-qa/test-cases/ees-test-cases.csv) | `UTF-8 BOM` CSV · **`Pass 15` / `Fail 12` / `Blocked 1` / `Not Run 0`** |
+| **테스트 케이스 (28건)** | [`manual-qa/test-cases/ees-test-cases.csv`](./manual-qa/test-cases/ees-test-cases.csv) | `UTF-8 BOM` CSV · **`Pass 17` / `Fail 10` / `Blocked 1` / `Not Run 0`** *(수정·재검증 Pass 2건 포함)* |
 | **탐색적 테스트 차터** | [`manual-qa/exploratory/session-charters.md`](./manual-qa/exploratory/session-charters.md) | SBTM 기반 세션 차터 및 관찰 기록 |
-| **결함 리포트 (10건)** | [`manual-qa/bug-reports/`](./manual-qa/bug-reports/) | `BUG-001 ~ BUG-010` (`SCRUM-5 ~ SCRUM-14`: Critical 6 · High 3 · Medium 1) 및 재현 GIF/MP4/PNG |
+| **결함 리포트 (10건)** | [`manual-qa/bug-reports/`](./manual-qa/bug-reports/) | `BUG-001 ~ BUG-010` (`SCRUM-5 ~ SCRUM-14`: Critical 6 · High 3 · Medium 1 / **`Done 2 · Open 8`**) 및 재현 GIF/MP4/PNG |
 | **API 테스트** | [`api-testing/`](./api-testing/) | Postman v2.1 / Newman CLI · 6개 폴더 · 25개 요청 · 37 Assertions (100% Pass) |
 | **DB 정합성 검증** | [`db-validation/`](./db-validation/) | `mssql-integrity-checks.sql` (7종 점검 쿼리, `NULL` 방어 포함) · `validation-report.md` |
-| **E2E 자동화** | [`e2e-playwright/`](./e2e-playwright/) | Python 3.12 + Pytest + Playwright(POM 3종) · 총 13건(E2E 12 + 환경 스모크 1, `11 passed · 2 xfailed`) |
+| **E2E 자동화** | [`e2e-playwright/`](./e2e-playwright/) | Python 3.12 + Pytest + Playwright(POM 3종) · 총 13건(E2E 12 + 환경 스모크 1, **`13 passed · 0 xfailed · 0 failed`**) |

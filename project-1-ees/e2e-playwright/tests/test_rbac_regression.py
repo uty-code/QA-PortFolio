@@ -24,10 +24,6 @@ def test_executive_blocked_from_my_evaluation(page: Page, ees_base_url: str) -> 
 
 
 @pytest.mark.rbac
-@pytest.mark.xfail(
-    reason="SCRUM-5 / BUG-001: 팀장(ROLE_MANAGER)이 /eval/periods에 차단 없이 접근 가능한 RBAC 결함",
-    raises=AssertionError,
-)
 def test_manager_blocked_from_eval_periods_regression(page: Page, ees_base_url: str) -> None:
     """[EES-RBAC-002 회귀] 팀장(1001)의 /eval/periods 직접 접근 차단 회귀 검증."""
     password = require_env("EES_USER_PASSWORD")
