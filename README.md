@@ -15,7 +15,7 @@
 | :--- | :--- | :--- | :--- |
 | **[Project 1](./project-1-ees/)** | [EES 사원 평가 시스템](https://github.com/uty-code/eval-project) | 수동 TC(ISTQB 4대 기법) · Jira 결함 · Postman/Newman API · MSSQL 정합성 · Playwright E2E · k6 부하 테스트 | Phase 1~4 완료 (TC 28/28 실행 · 결함 10건 · API 37 Assert · Playwright 13 E2E) |
 | **[Project 2](./project-2-aims-graph/)** | [AIMS-Graph (Second-Brain)](https://github.com/uty-code/Second-Brain) | JWT 보안 · Outbox→Kafka→Neo4j 비동기 일관성 · LLM Eval · GitHub Actions 품질 게이트 | 뼈대 생성 |
-| **[Project 3](./project-3-public-service/)** | 상용 IT 서비스 1곳 *(선정 예정)* | 핵심 퍼널 블랙박스 TC · 탐색적 테스트 · DevTools 분석 · UX/결함 리포트 | 뼈대 생성 |
+| **[Project 3](./project-3-public-service/)** | 마이클(Mycle) iOS 상용 앱 (`iPhone 15`) | 블랙박스 TC 25건 · 모바일 레이스 컨디션 · AI 챗봇 가드레일 우회 · BVA · GIF/영상 | 완료 (TC 25건 · 결함 4건) |
 
 ## 기술 스택
 
