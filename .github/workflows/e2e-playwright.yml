@@ -1,6 +1,14 @@
-name: Playwright E2E Smoke (Python)
+name: Playwright E2E CI (Python)
 
 on:
+  push:
+    paths:
+      - "project-1-ees/e2e-playwright/**"
+      - ".github/workflows/e2e-playwright.yml"
+  pull_request:
+    paths:
+      - "project-1-ees/e2e-playwright/**"
+      - ".github/workflows/e2e-playwright.yml"
   workflow_dispatch:
     inputs:
       base_url:
@@ -8,7 +16,7 @@ on:
         required: false
         default: "http://localhost:8080"
       pytest_marker:
-        description: "Pytest marker to run (e.g. env, smoke, regression)"
+        description: "Pytest marker to run (e.g. env, smoke, regression, rbac)"
         required: false
         default: "env"
 
@@ -38,10 +46,17 @@ jobs:
       - name: Install Playwright Chromium
         run: playwright install --with-deps chromium
 
+      - name: Static syntax check & test collection
+        run: |
+          python -m py_compile conftest.py pages/*.py tests/*.py
+          pytest --collect-only
+
       - name: Run Pytest marker
         env:
-          EES_BASE_URL: ${{ github.event.inputs.base_url }}
-        run: pytest -m "${{ github.event.inputs.pytest_marker }}" --tracing=retain-on-failure
+          EES_BASE_URL: ${{ github.event.inputs.base_url || 'http://localhost:8080' }}
+          EES_ADMIN_PASSWORD: ${{ secrets.EES_ADMIN_PASSWORD }}
+          EES_USER_PASSWORD: ${{ secrets.EES_USER_PASSWORD }}
+        run: pytest -m "${{ github.event.inputs.pytest_marker || 'env' }}" --tracing=retain-on-failure
 
       - name: Upload HTML Report & Traces
         if: always()

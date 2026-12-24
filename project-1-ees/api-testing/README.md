@@ -18,10 +18,14 @@
 | `06. ADMIN (1000)` | `EES-RBAC-004` · `EES-PERIOD-001~003` | 관리자 자가평가 제출 `403`, 역전 일정 차단, `PLANNED -> CLOSED` 건너뛰기 차단, 중복 `IN_PROGRESS` 차단 → 로그아웃 |
 
 ## 실행 방법 (Newman CLI — Node.js `npx` 활용)
-Postman v12는 보안상 환경변수를 비공개(로컬 전용)로 Export하므로, `--env-var` 옵션으로 `baseUrl`을 실행 시점에 주입합니다.
+Postman v12는 보안상 환경변수를 비공개(로컬 전용)로 Export하므로, `ees-local.environment.example.json`을 복사한 `ees-local.environment.json`에 `userPassword` · `adminPassword`를 로컬 설정하거나 `--env-var` 옵션으로 실행 시점에 주입합니다.
 
 ```powershell
-cd c:\qa\project-1-ees\api-testing
+cd project-1-ees/api-testing
+
+# 환경 파일 복사 (.env 및 ees-local.environment.json은 gitignored)
+Copy-Item postman/ees-local.environment.example.json postman/ees-local.environment.json
+# ees-local.environment.json을 열어 userPassword, adminPassword 실제 값 입력
 
 # 기본 실행 (CLI)
 npx newman run postman/ees-api-collection.json -e postman/ees-local.environment.json --env-var "baseUrl=http://localhost:8080"

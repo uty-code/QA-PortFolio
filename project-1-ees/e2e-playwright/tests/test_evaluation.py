@@ -1,9 +1,9 @@
-import os
 import re
 
 import pytest
 from playwright.sync_api import Page, expect
 
+from conftest import require_env
 from pages.evaluation_page import EvaluationPage
 from pages.login_page import LoginPage
 
@@ -27,8 +27,7 @@ def test_my_evaluation_submit_valid_and_boundary_scores(
     expected_display: str,
 ) -> None:
     """[EES-EVAL-001 / 002] 정상(80)·경계값(0/100) 점수 제출 및 DB 반영·자동 원복 검증."""
-    password = os.getenv("EES_USER_PASSWORD")
-    assert password, ".env 파일에 EES_USER_PASSWORD를 설정해 주세요."
+    password = require_env("EES_USER_PASSWORD")
 
     # 1. 팀장(1001) 로그인
     login_page = LoginPage(page, ees_base_url)
@@ -58,6 +57,7 @@ def test_my_evaluation_submit_valid_and_boundary_scores(
     finally:
         # 6. 테스트 성공/실패 여부와 무관하게 원래 점수 복원!
         eval_page.open_wizard(TARGET_MAPPING_ID)
+        expect(eval_page.submit_button).to_be_visible()
         eval_page.fill_scores_list(original_scores)
         eval_page.submit()
         expect(eval_page.success_alert).to_be_visible()

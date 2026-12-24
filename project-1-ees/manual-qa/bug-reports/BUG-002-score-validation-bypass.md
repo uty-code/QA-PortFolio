@@ -3,8 +3,8 @@
 | 항목 | 내용 |
 | :--- | :--- |
 | **Jira Key** | [`SCRUM-6`](https://siu4858.atlassian.net/jira/browse/SCRUM-6) |
-| **연관 TC** | `EES-EVAL-003` (EP 음수 `-10`), `EES-EVAL-004` (BVA 만점 초과 `999`) |
-| **Severity / Priority** | `High` · `High (P0)` |
+| **연관 TC** | `EES-EVAL-003` (EP 음수 `-10`), `EES-EVAL-004` (EP 만점 초과 `999`) |
+| **Severity / Priority** | `High` · `High (P1)` |
 | **상태** | `Open (To Do)` *(수정 전)* |
 | **발견일 / 재검증일** | 2026-12-21 / *(미완료)* |
 | **발견 환경** | Windows 11 / Chrome / `http://localhost:8080/eval/my-evaluation/wizard?mappingId=641` / 사번 `1001` (`ROLE_MANAGER`), 항목 `a` (`name="score_243"`, `0~100.00`) |

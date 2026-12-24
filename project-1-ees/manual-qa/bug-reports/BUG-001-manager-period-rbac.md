@@ -52,4 +52,4 @@
   1. `EvaluationPeriodController` 클래스 또는 CUD/상태 전이/초기화 엔드포인트에 `@PreAuthorize("hasRole('ADMIN')")` 적용
   2. `eval/periods/list.html` 관리 버튼에 관리자 권한 체크(`sec:authorize="hasRole('ADMIN')"`) 추가
 - **재검증 결과 (Re-test):** *(수정 후 `403` 차단 확인 예정)*
-- **추가 예정 회귀 자동화:** Playwright `rbac` 마커 테스트 케이스에 `ROLE_MANAGER → /eval/periods` 403 차단 검증 추가 예정
+- **적용 완료 회귀 자동화:** Playwright `tests/test_rbac_regression.py` (`rbac` 마커, `SCRUM-5` `xfail` 회귀 가드 등록)

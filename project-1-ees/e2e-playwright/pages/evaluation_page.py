@@ -17,10 +17,18 @@ class EvaluationPage(BasePage):
     def open_wizard(self, mapping_id: int) -> None:
         self.goto(f"/eval/my-evaluation/wizard?mappingId={mapping_id}")
 
+    def _wait_for_score_inputs(self) -> int:
+        """locator.count()는 auto-wait하지 않으므로 첫 입력칸 표시 대기 후 개수를 검증합니다."""
+        self.score_inputs.first.wait_for(state="visible")
+        count = self.score_inputs.count()
+        assert count > 0, "점수 입력 필드가 로드되지 않았습니다."
+        return count
+
     def read_scores(self) -> list[str]:
         """현재 폼에 저장된 각 항목 점수를 순서대로 읽어옵니다 (원복용)."""
+        count = self._wait_for_score_inputs()
         values: list[str] = []
-        for i in range(self.score_inputs.count()):
+        for i in range(count):
             raw = self.score_inputs.nth(i).input_value().strip()
             # 80.00 -> "80" (HTML5 number step="1" 호환)
             num = float(raw) if raw else 0.0
@@ -29,11 +37,14 @@ class EvaluationPage(BasePage):
 
     def fill_all_scores(self, score: int) -> None:
         """모든 평가 항목 점수 칸에 동일한 점수를 입력합니다."""
-        for i in range(self.score_inputs.count()):
+        count = self._wait_for_score_inputs()
+        for i in range(count):
             self.score_inputs.nth(i).fill(str(score))
 
     def fill_scores_list(self, scores: list[str]) -> None:
         """원래 저장되어 있던 점수 목록을 그대로 다시 채웁니다."""
+        count = self._wait_for_score_inputs()
+        assert count == len(scores), f"점수 입력 필드 수 불일치: expected={len(scores)}, actual={count}"
         for i, val in enumerate(scores):
             self.score_inputs.nth(i).fill(val)
 

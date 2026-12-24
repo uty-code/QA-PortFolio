@@ -1,9 +1,9 @@
-import os
 import re
 
 import pytest
 from playwright.sync_api import Page, expect
 
+from conftest import require_env
 from pages.login_page import LoginPage
 
 
@@ -19,7 +19,8 @@ from pages.login_page import LoginPage
             "1011",
             "나의 대시보드",
             marks=pytest.mark.xfail(
-                reason="SCRUM-11 / BUG-007: dashboard_emp.html의 history.period_name 오타로 일반 사원 대시보드 500 발생"
+                reason="SCRUM-11 / BUG-007: dashboard_emp.html의 history.period_name 오타로 일반 사원 대시보드 500 발생",
+                raises=AssertionError,
             ),
         ),
     ],
@@ -33,8 +34,7 @@ def test_login_all_roles_success(
 ) -> None:
     """[EES-AUTH-001] 4종 역할 정상 로그인 및 권한별 대시보드 진입 검증."""
     env_key = "EES_ADMIN_PASSWORD" if role == "ADMIN" else "EES_USER_PASSWORD"
-    password = os.getenv(env_key)
-    assert password, f".env 파일에 {env_key}를 설정해 주세요."
+    password = require_env(env_key)
 
     login_page = LoginPage(page, ees_base_url)
     login_page.open()

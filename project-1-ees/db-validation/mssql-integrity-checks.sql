@@ -11,7 +11,10 @@
 SELECT period_id, period_year, period_name, status_code
 FROM evaluation_periods_51
 WHERE is_deleted = 'n'
-  AND status_code NOT IN ('PLANNED', 'IN_PROGRESS', 'COMPLETED', 'CLOSED');
+  AND (
+      status_code IS NULL
+      OR status_code NOT IN ('PLANNED', 'IN_PROGRESS', 'COMPLETED', 'CLOSED')
+  );
 
 -- 2. [평가 차수] IN_PROGRESS 상태 차수 2건 이상 중복 존재 점검 (기대 결과: 0건)
 SELECT status_code, COUNT(*) AS in_progress_cnt
@@ -47,7 +50,7 @@ HAVING COUNT(*) > 1;
 SELECT eval_id, mapping_id, element_id, score, confirm_status_code, version
 FROM evaluations_51
 WHERE is_deleted = 'n'
-  AND (score < 0 OR score > 100 OR version IS NULL OR version < 0);
+  AND (score IS NULL OR score < 0 OR score > 100 OR version IS NULL OR version < 0);
 
 -- 7. [최종 등급] 이상 점수·비허용 등급 점검 및 부서별 등급 분포 요약
 -- 7-1) 이상치 점검 (기대 결과: 0건)
@@ -55,8 +58,10 @@ SELECT grade_id, period_id, emp_id, total_score, final_grade_code, version
 FROM final_grades_51
 WHERE is_deleted = 'n'
   AND (
-      total_score < 0
+      total_score IS NULL
+      OR total_score < 0
       OR total_score > 100
+      OR final_grade_code IS NULL
       OR final_grade_code NOT IN ('S', 'A', 'B', 'C', 'D', '-')
       OR version IS NULL
       OR version < 0

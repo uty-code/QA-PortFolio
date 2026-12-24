@@ -36,7 +36,7 @@ e2e-playwright/
 ## 로컬 실행 방법 (Windows PowerShell)
 
 ```powershell
-cd c:\qa\project-1-ees\e2e-playwright
+cd project-1-ees/e2e-playwright
 
 # 최초 1회: 가상환경 생성 및 패키지·브라우저 설치
 python -m venv .venv
@@ -56,9 +56,10 @@ Start-Process .\reports\report.html
 
 ## 최종 실행 결과 요약 (2026-12-24)
 
-- **총 13개 테스트:** **`11 passed` / `2 xfailed` / `0 failed`**
-  - `XFAIL #1`: `test_login_all_roles_success[USER-1011]` — **`SCRUM-11` / `BUG-007`** (일반 사원 대시보드 `history.period_name` SpEL 500 크래시)
-  - `XFAIL #2`: `test_manager_blocked_from_eval_periods_regression` — **`SCRUM-5` / `BUG-001`** (팀장 `/eval/periods` RBAC 미차단)
+- **총 13개 테스트 (실제 EES E2E 12건 + 대상 서버 불필요 환경 스모크 1건):** **`11 passed` / `2 xfailed` / `0 failed`**
+  - `XFAIL #1`: `test_login_all_roles_success[USER-1011]` — **`SCRUM-11` / `BUG-007`** (일반 사원 대시보드 `history.period_name` SpEL 500 크래시, `raises=AssertionError`)
+  - `XFAIL #2`: `test_manager_blocked_from_eval_periods_regression` — **`SCRUM-5` / `BUG-001`** (팀장 `/eval/periods` RBAC 미차단, `raises=AssertionError`)
+  - `pytest.ini`에 `xfail_strict = true`를 적용해 결함 수정 후 `XPASS` 발생 시 조용히 통과하지 않고 테스트 정리를 강제합니다. 또한 `.env` 미설정 시 `RuntimeError`로 즉시 실패해 환경 누락이 `XFAIL`로 숨겨지지 않습니다.
 - **리포트 경로:** `reports/report.html` (`--self-contained-html`, gitignored)
 - **Trace 경로:** `test-results/` (`--tracing=retain-on-failure`, 실패 시 자동 저장)
 

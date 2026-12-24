@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **대상 시스템** | EES (Employee Evaluation System) — https://github.com/uty-code/eval-project |
 | **문서 버전** | v1.0 (정적 코드 분석 반영 실전판) |
-| **검증 범위** | 정적 리뷰 · 수동 TC(28건) · 탐색적 테스트 · API(Postman/Newman) · DB 정합성(MSSQL `_51`) · E2E(Playwright) · 부하(k6) |
+| **검증 범위** | 정적 리뷰 · 수동 TC(28건) · 탐색적 테스트 · API(Postman/Newman) · DB 정합성(MSSQL `_51`) · E2E(Playwright) |
 
 ---
 
@@ -17,7 +17,7 @@
 - **역할 체계 (4종) 및 테스트 계정** *(비밀번호는 `eval-project/README.md` 참조)*
   - `ROLE_ADMIN`: 사번 `1000`
   - `ROLE_MANAGER` (부서장/팀장): 사번 `1001`
-  - `ROLE_USER` (일반 사원): 사번 `1002`
+  - `ROLE_USER` (일반 사원): 사번 `1011` *(원본 README의 `1002`는 DB `RETIRED` 상태)*
   - `ROLE_EXECUTIVE` (임원): 사번 `1041`
 - **보안 구조:** Spring Security Form Login + CSRF 활성화 + `@EnableMethodSecurity` (`@PreAuthorize`)
 - **DB 테이블 명명 규칙:** `TableAccessGuardInterceptor`로 인해 모든 업무 테이블에 `_51` 접미사 강제
@@ -47,7 +47,7 @@
 - 평가서 작성 · 점수 입력 경계값 · 낙관적 락 동시 수정 충돌
 - 최종 등급(`final-grade`) 제출 판정 · 부서원 다면평가 완료 검증 · LRM 상대평가 배분
 - MSSQL `_51` 테이블 데이터 정합성 교차 검증 (`db-validation/mssql-integrity-checks.sql`)
-- 핵심 회귀 E2E 자동화(Playwright/Python) 및 동시 제출 부하 테스트(k6)
+- 핵심 회귀 E2E 자동화(Playwright/Python)
 
 ### Out of Scope
 - 운영 서버 침투 테스트 및 DDoS 검증
@@ -58,7 +58,7 @@
 ## 5. 테스트 환경 및 데이터 안전 수칙
 
 - **실행 환경:** Java 21, Spring Boot (`http://localhost:8080`), MSSQL 2022, Chrome 최신(`1280×720`)
-- **도구:** Jira Cloud (`QA Testing`), Postman / `npx newman`, DBeaver(또는 SSMS), ScreenToGif, Python 3.12 + Pytest + Playwright, k6 v2.0.0
+- **도구:** Jira Cloud (`QA Testing`), Postman / `npx newman`, DBeaver(또는 SSMS), ScreenToGif, Python 3.12 + Pytest + Playwright
 
 > [!WARNING]
 > **데이터 안전 수칙 (필수 준수)**  
@@ -68,9 +68,9 @@
 ---
 
 ## 6. 진입 / 종료 기준 (Entry / Exit Criteria)
-- **진입 기준 (Entry):** 로컬 서버(`http://localhost:8080`) 기동 성공, 4종 역할 계정(`1000`, `1001`, `1002`, `1041`) 로그인 정상, 테스트 전용 데이터 준비 완료
+- **진입 기준 (Entry):** 로컬 서버(`http://localhost:8080`) 기동 성공, 4종 역할 계정(`1000`, `1001`, `1011`, `1041`) 로그인 정상, 테스트 전용 데이터 준비 완료
 - **종료 기준 (Exit):**
-  - P0/P1 테스트 케이스 실행률 100% (총 28건)
-  - 발견 결함 전원 Jira 등록 및 GIF/DevTools/SQL 증빙 확보
+  - P0/P1 포함 전체 28건 점검 완료 (`EES-PERIOD-004`는 공용 `period_id=25` `IN_PROGRESS` 환경 제약으로 `Blocked`, 단위 테스트 보완 기록)
+  - 발견 결함 10건 전원 Jira 등록 및 증빙 확보 (`BUG-001 ~ 006` GIF/PNG/MP4, `BUG-007 ~ 010` Playwright/API/SQL 재현 로그)
   - `mssql-integrity-checks.sql` 정합성 검증 결과 기록 완료
-  - 핵심 회귀 E2E(Playwright) 통과 및 HTML 리포트 저장
+  - 핵심 회귀 E2E(Playwright) 실행 및 HTML 리포트 저장 (`11 passed · 2 xfailed`)

@@ -25,3 +25,6 @@ ees-local.environment.json
 .idea/
 .DS_Store
 Thumbs.db
+
+# Local AI agent instructions (do not commit to public repo)
+GEMINI.md

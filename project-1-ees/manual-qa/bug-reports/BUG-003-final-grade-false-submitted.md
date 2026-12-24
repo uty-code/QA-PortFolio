@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Jira Key** | [`SCRUM-7`](https://siu4858.atlassian.net/jira/browse/SCRUM-7) |
 | **연관 TC** | `EES-GRADE-001` |
-| **Severity / Priority** | `High` · `High (P0)` |
+| **Severity / Priority** | `High` · `High (P1)` |
 | **상태** | `Open (To Do)` *(수정 전)* |
 | **발견일 / 재검증일** | 2026-12-21 / *(미완료)* |
 | **발견 환경** | Windows 11 / Chrome / 로컬 서버(`http://localhost:8080`) / 사번 `1041` (`ROLE_EXECUTIVE`), 피평가자 `1016 서비스1` (`DX서비스팀`, `mappingId=685`) |

@@ -270,7 +270,7 @@
                 },
                 {
                   "key": "password",
-                  "value": "1234"
+                  "value": "{{userPassword}}"
                 },
                 {
                   "key": "_csrf",
@@ -482,7 +482,7 @@
                 },
                 {
                   "key": "password",
-                  "value": "1234"
+                  "value": "{{userPassword}}"
                 },
                 {
                   "key": "_csrf",
@@ -723,7 +723,7 @@
                 },
                 {
                   "key": "password",
-                  "value": "1234"
+                  "value": "{{userPassword}}"
                 },
                 {
                   "key": "_csrf",
@@ -899,7 +899,7 @@
                 },
                 {
                   "key": "password",
-                  "value": "admin123"
+                  "value": "{{adminPassword}}"
                 },
                 {
                   "key": "_csrf",
