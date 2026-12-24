@@ -2,7 +2,7 @@
 
 | 항목 | 내용 |
 | :--- | :--- |
-| **Jira Key** | 등록 예정 (`SCRUM-13` 예정) |
+| **Jira Key** | [`SCRUM-13`](https://siu4858.atlassian.net/jira/browse/SCRUM-13) |
 | **연관 TC** | `EES-GRADE-004` |
 | **Severity / Priority** | `Medium` · `Medium (P2)` |
 | **상태** | `Open (To Do)` *(정책 확인 및 개선 필요)* |

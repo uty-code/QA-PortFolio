@@ -2,7 +2,7 @@
 
 | 항목 | 내용 |
 | :--- | :--- |
-| **Jira Key** | 등록 예정 (`SCRUM-14` 예정) |
+| **Jira Key** | [`SCRUM-14`](https://siu4858.atlassian.net/jira/browse/SCRUM-14) |
 | **연관 TC** | `EES-PERIOD-006` |
 | **Severity / Priority** | `Critical` · `Highest (P0)` |
 | **상태** | `Open (To Do)` *(수정 전)* |
