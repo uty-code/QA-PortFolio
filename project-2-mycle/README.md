@@ -1,7 +1,7 @@
 # Project 2 — 마이클(Mycle) 상용 모바일 앱 블랙박스 & AI 챗봇 QA 분석
 
 > **Notion 상세 페이지:** [[Project 2] 마이클(Mycle) — 상용 모바일 앱 블랙박스 & AI 챗봇 QA 분석](https://app.notion.com/p/Project-2-Mycle-AI-QA-440072048a6581dc9cd2c530f3d8a253)  
-> **대상 서비스:** 마이클(Mycle) iOS 상용 앱 (`iPhone 15` 실기기, 2026.10 테스트)
+> **대상 서비스:** 마이클(Mycle) iOS 상용 앱 (`iPhone 15` 실기기, 2026.10.22 테스트 · Mycle `v2026.10.04`)
 
 기획서·소스코드를 알 수 없는 **실제 상용 모바일 앱**을 사용자 관점에서 블랙박스 테스트하여, **화이트박스 중심인 Project 1 (`EES`)을 보완하는 객관적 검증 사례**입니다.
 
