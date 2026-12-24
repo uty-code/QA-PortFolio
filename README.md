@@ -1,6 +1,6 @@
 # QA Engineer Portfolio (Source Artifacts & Automation)
 
-> **Notion 메인 포트폴리오:** [QA 포트폴리오 (Notion)](https://app.notion.com/p/QA-436072048a6580d38cfed70bbf423dfb)  
+> **Notion 메인 포트폴리오:** [QA 포트폴리오 (Notion)](https://overjoyed-manager-d6d.notion.site/QA-436072048a6580d38cfed70bbf423dfb)  
 > **GitHub Profile:** https://github.com/uty-code
 
 백엔드·DB 구조를 이해하고, **리스크 기반 테스트 설계 → 결함 원인 분석 → API/DB 정합성 검증 → E2E 자동화 → AI/LLM 품질 검증**까지 연결하는 신입 QA 엔지니어 포트폴리오 원본 저장소입니다.

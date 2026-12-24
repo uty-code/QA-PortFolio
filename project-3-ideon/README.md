@@ -1,6 +1,6 @@
 # Project 3 — IDEON 팀 협업 AI 기획 챗봇 품질 평가 및 회귀 검증
 
-> **Notion 상세 페이지:** [[Project 3] IDEON — 팀 협업 AI 기획 챗봇 품질 평가 및 회귀 검증](https://app.notion.com/p/440072048a6581ae9261fd92adaaac45)  
+> **Notion 상세 페이지:** [[Project 3] IDEON — 팀 협업 AI 기획 챗봇 품질 평가 및 회귀 검증](https://overjoyed-manager-d6d.notion.site/Project-3-IDEON-AI-440072048a6581ae9261fd92adaaac45)  
 > **원본 평가 저장소:** https://github.com/sku-NLP-project/evaluation
 
 **`frontend` / `backend` / `evaluation` 3개 레포 팀 협업 프로젝트**에서 AI 기반 서비스 기획 고도화 챗봇(**IDEON**)의 **품질 검증을 전담**하며, 과적합을 막는 데이터셋 3중 분리와 PR 단위 Holdout A/B 회귀 평가를 수행한 기록입니다.

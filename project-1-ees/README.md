@@ -1,6 +1,6 @@
 # Project 1 — EES 사원 평가 시스템 풀사이클 QA & E2E 자동화
 
-> **Notion 상세 페이지:** [[Project 1] EES 사원 평가 시스템 — 풀사이클 QA & E2E 자동화](https://app.notion.com/p/43d072048a65812094e7ccb3743cf249)  
+> **Notion 상세 페이지:** [[Project 1] EES 사원 평가 시스템 — 풀사이클 QA & E2E 자동화](https://overjoyed-manager-d6d.notion.site/Project-1-EES-QA-E2E-43d072048a65812094e7ccb3743cf249)  
 > **대상 저장소:** https://github.com/uty-code/eval-project (Java 21 · Spring Boot · MyBatis · MSSQL)
 
 백엔드·DB 구조를 이해한 상태에서 **정적 리뷰(`R-01 ~ R-06`) → 테스트 계획/수동 TC(28건) → 탐색적 테스트(SBTM) → API(Postman/Newman) → MSSQL 정합성 → Playwright(POM) E2E 자동화**까지 수행한 메인 QA 프로젝트입니다.
