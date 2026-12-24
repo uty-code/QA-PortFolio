@@ -71,6 +71,6 @@
 - **진입 기준 (Entry):** 로컬 서버(`http://localhost:8080`) 기동 성공, 4종 역할 계정(`1000`, `1001`, `1011`, `1041`) 로그인 정상, 테스트 전용 데이터 준비 완료
 - **종료 기준 (Exit):**
   - P0/P1 포함 전체 28건 점검 완료 (`EES-PERIOD-004`는 공용 `period_id=25` `IN_PROGRESS` 환경 제약으로 `Blocked`, 단위 테스트 보완 기록)
-  - 발견 결함 10건 전원 Jira 등록 및 증빙 확보 (`BUG-001 ~ 006` GIF/PNG/MP4, `BUG-007 ~ 010` Playwright/API/SQL 재현 로그, `BUG-001`/`BUG-007` 수정·재검증 `Done` 완료)
+  - 발견 결함 10건(`SCRUM-5 ~ SCRUM-14`) 전원 Jira 등록 및 증빙 확보 (`BUG-001 ~ 006` GIF/PNG/MP4, `BUG-007 ~ 010` Playwright/API/SQL 재현 로그, `BUG-001`/`BUG-007` 수정·재검증 `Done` 완료; *※ `EES-EVAL-005`는 500 방어되나 Java 내부 예외 문구 노출이 관찰된 Low UX 항목으로 CSV에 별도 기록*)
   - `mssql-integrity-checks.sql` 정합성 검증 결과 기록 완료
   - 핵심 회귀 E2E(Playwright) 실행 및 HTML 리포트 저장 (`13 passed · 0 xfailed · 0 failed`, `xfail` 2건 해제 후 전체 통과)

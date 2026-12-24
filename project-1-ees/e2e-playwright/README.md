@@ -65,6 +65,6 @@ Start-Process .\reports\report.html
 
 ## 주요 QA 성과
 
-1. **자동화로 실전 P0 결함(`SCRUM-11 / BUG-007`) 조기 발견:** 4종 역할 `@pytest.mark.parametrize` 로그인 자동화를 실행하던 중, 과거 평가 이력이 있는 일반 사원(`1011`)의 `/dashboard` 진입 시 `dashboard_emp.html(L194)`의 `history.period_name` 오타(`MyRecentGradeDTO.periodName` 불일치)로 인한 HTTP 500 크래시·검정 화면을 자동으로 검출하고 `xfail` 회귀 테스트로 등록했습니다.
+1. **자동화로 실전 P0 결함(`SCRUM-11 / BUG-007`) 조기 발견:** 4종 역할 `@pytest.mark.parametrize` 로그인 자동화를 실행하던 중, 과거 평가 이력이 있는 일반 사원(`1011`)의 `/dashboard` 진입 시 `dashboard_emp.html(L191)`의 `history.period_name` 오타(`MyRecentGradeDTO.periodName` 불일치)로 인한 HTTP 500 크래시·검정 화면을 자동으로 검출하고 `xfail` 회귀 테스트로 등록했습니다.
 2. **결함 생명주기 완결 (`Fail → xfail → Fix → Re-test → Pass`):** 미수정 결함(`SCRUM-5`, `SCRUM-11 / BUG-007`)을 `pytest.mark.xfail`로 관리하다가 `eval-project@384087b` 패치 후 `xfail`을 제거하고 **`13 passed / 0 xfailed / 0 failed`** 정식 회귀 테스트로 승격했습니다.
 3. **테스트 멱등성 및 DB 원복 보장:** 실제 DB 값을 수정하는 `EES-EVAL-001/002` 테스트는 기존 점수를 백업한 뒤 `try/finally` 블록에서 성공·실패와 무관하게 원래 점수로 자동 원복합니다.

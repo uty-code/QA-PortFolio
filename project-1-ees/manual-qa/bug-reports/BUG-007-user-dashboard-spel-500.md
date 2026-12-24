@@ -29,12 +29,12 @@
 ## 4. 실제 결과 (Actual Result)
 - 로그인 인증 자체는 성공해 `http://localhost:8080/dashboard`로 이동한다.
 - 그러나 템플릿 렌더링 도중 `SpelEvaluationException` (HTTP 500)이 발생하여 다크 테마 검정 배경만 노출되고 **`나의 대시보드`** 화면이 전혀 표시되지 않는다.
-- Playwright E2E(`test_auth.py`)에서 `get_by_role("heading", name="나의 대시보드")` 탐색이 타임아웃(`5000ms`)으로 실패하며 결함이 자동 검출되었다. (현재 `pytest.mark.xfail`로 회귀 추적 중)
+- Playwright E2E(`test_auth.py`)에서 `get_by_role("heading", name="나의 대시보드")` 탐색이 타임아웃(`5000ms`)으로 실패하며 결함이 자동 검출되었다. (초기 검출 시 `pytest.mark.xfail`로 회귀 추적했으며, 커밋 `384087b` 수정·재검증 후 `xfail` 해제 및 정식 회귀 `Pass` 전환)
 
 ## 5. 1차 원인 추정 (Root Cause)
 - **`DashboardDtos.java` (L48-52):** Java 21 Record `MyRecentGradeDTO(String periodName, String grade)`는 **camelCase** 필드명 `periodName`을 사용한다.
 - **`DashboardMapper.xml` (L123-133):** `ep.period_name as periodName`으로 DTO에 정상 매핑한다.
-- **`templates/dashboard_emp.html` (L194):**
+- **`templates/dashboard_emp.html` (L191):**
   ```html
   <td class="py-3 fw-medium" th:text="${history.period_name}">2025년 하반기 평가</td>
   ```
