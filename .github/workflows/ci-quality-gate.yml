@@ -1,0 +1,230 @@
+name: Full-Stack QA Quality Gate (DB -> API -> E2E -> k6)
+
+on:
+  push:
+    paths:
+      - "project-1-ees/**"
+      - ".github/workflows/ci-quality-gate.yml"
+  pull_request:
+    paths:
+      - "project-1-ees/**"
+      - ".github/workflows/ci-quality-gate.yml"
+  workflow_dispatch:
+
+jobs:
+  full-quality-gate:
+    name: EES Full-Stack Quality Gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout QA-PortFolio
+        uses: actions/checkout@v4
+
+      - name: Checkout Target App (uty-code/eval-project)
+        uses: actions/checkout@v4
+        with:
+          repository: uty-code/eval-project
+          path: eval-project
+
+      - name: Verify Required Secrets
+        env:
+          EES_ADMIN_PASSWORD: ${{ secrets.EES_ADMIN_PASSWORD }}
+          EES_USER_PASSWORD: ${{ secrets.EES_USER_PASSWORD }}
+        run: |
+          if [ -z "${EES_ADMIN_PASSWORD}" ] || [ -z "${EES_USER_PASSWORD}" ]; then
+            echo "::error::Repository secrets EES_ADMIN_PASSWORD and EES_USER_PASSWORD must be configured before running the full-stack quality gate."
+            exit 1
+          fi
+
+      - name: Start Isolated MSSQL 2022 & Load QA Seed
+        id: mssql
+        run: |
+          SA_PASS="Ci@$(openssl rand -hex 12)9!"
+          echo "::add-mask::${SA_PASS}"
+          echo "MSSQL_SA_PASSWORD=${SA_PASS}" >> "$GITHUB_ENV"
+
+          docker run -d --name ees_ci_mssql \
+            -e "ACCEPT_EULA=Y" \
+            -e "MSSQL_PID=Developer" \
+            -e "MSSQL_SA_PASSWORD=${SA_PASS}" \
+            -p 1433:1433 \
+            mcr.microsoft.com/mssql/server:2022-latest
+
+          SQLCMD=""
+          FLAGS=""
+          for i in $(seq 1 30); do
+            if docker exec ees_ci_mssql test -x /opt/mssql-tools18/bin/sqlcmd 2>/dev/null; then
+              SQLCMD="/opt/mssql-tools18/bin/sqlcmd"
+              FLAGS="-C"
+            elif docker exec ees_ci_mssql test -x /opt/mssql-tools/bin/sqlcmd 2>/dev/null; then
+              SQLCMD="/opt/mssql-tools/bin/sqlcmd"
+              FLAGS=""
+            fi
+            if [ -n "${SQLCMD}" ] && docker exec ees_ci_mssql "${SQLCMD}" -S localhost -U sa -P "${SA_PASS}" ${FLAGS} -Q "SELECT 1" >/dev/null 2>&1; then
+              echo "MSSQL ready at $((i * 5))s using ${SQLCMD}"
+              break
+            fi
+            sleep 5
+          done
+
+          if [ -z "${SQLCMD}" ]; then
+            echo "::error::MSSQL container did not become ready."
+            exit 1
+          fi
+
+          echo "SQLCMD=${SQLCMD}" >> "$GITHUB_ENV"
+          echo "SQLCMD_FLAGS=${FLAGS}" >> "$GITHUB_ENV"
+
+          docker exec ees_ci_mssql "${SQLCMD}" -S localhost -U sa -P "${SA_PASS}" ${FLAGS} -b -Q "CREATE DATABASE EES_LOCAL;"
+          docker cp eval-project/eval/src/main/resources/eval-schema.sql ees_ci_mssql:/tmp/eval-schema.sql
+          docker cp eval-project/eval/src/main/resources/eval-data.sql ees_ci_mssql:/tmp/eval-data.sql
+          docker cp project-1-ees/ci-seed/qa-seed.sql ees_ci_mssql:/tmp/qa-seed.sql
+          docker cp project-1-ees/db-validation/mssql-integrity-checks.sql ees_ci_mssql:/tmp/mssql-integrity-checks.sql
+
+          docker exec ees_ci_mssql "${SQLCMD}" -S localhost -U sa -P "${SA_PASS}" ${FLAGS} -b -d EES_LOCAL -i /tmp/eval-schema.sql
+          docker exec ees_ci_mssql "${SQLCMD}" -S localhost -U sa -P "${SA_PASS}" ${FLAGS} -b -d EES_LOCAL -i /tmp/eval-data.sql
+          docker exec ees_ci_mssql "${SQLCMD}" -S localhost -U sa -P "${SA_PASS}" ${FLAGS} -b -d EES_LOCAL -i /tmp/qa-seed.sql
+
+      - name: Set up Java 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: eval-project/eval/pom.xml
+
+      - name: Build & Start EES Application (local + prod-like cache)
+        working-directory: eval-project/eval
+        env:
+          SPRING_PROFILES_ACTIVE: local
+          LOCAL_DB_PASSWORD: ${{ env.MSSQL_SA_PASSWORD }}
+        run: |
+          chmod +x mvnw
+          ./mvnw package -DskipTests -B
+          mkdir -p /tmp/ees-logs
+          nohup java --enable-preview -jar target/eval-0.0.1-SNAPSHOT.jar \
+            --spring.docker.compose.enabled=false \
+            --spring.thymeleaf.cache=true \
+            --logging.level.com.ees.eval=INFO \
+            --mybatis.configuration.log-impl=org.apache.ibatis.logging.nologging.NoLoggingImpl \
+            --server.tomcat.accesslog.directory=/tmp/ees-logs \
+            > /tmp/spring-boot.log 2>&1 &
+          echo "APP_PID=$!" >> "$GITHUB_ENV"
+
+          for i in $(seq 1 45); do
+            if curl -sf http://localhost:8080/internal-monitor/health | grep -q '"status":"UP"'; then
+              echo "EES Application UP at $((i * 2))s"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "::error::EES Application failed to start."
+          tail -n 60 /tmp/spring-boot.log
+          exit 1
+
+      - name: "Gate 1: DB Integrity Verification (MSSQL)"
+        id: gate_db
+        run: |
+          # Run anomaly checks 1..6 and 7-1 (excluding summary distribution query 7-2)
+          {
+            echo "SET NOCOUNT ON;"
+            sed '/-- 7-2)/,$d' project-1-ees/db-validation/mssql-integrity-checks.sql
+          } > /tmp/ci-db-anomalies.sql
+          docker cp /tmp/ci-db-anomalies.sql ees_ci_mssql:/tmp/ci-db-anomalies.sql
+          OUTPUT=$(docker exec ees_ci_mssql "${SQLCMD}" -S localhost -U sa -P "${MSSQL_SA_PASSWORD}" ${SQLCMD_FLAGS} -b -h -1 -W -d EES_LOCAL -i /tmp/ci-db-anomalies.sql | tr -d '[:space:]')
+          if [ -n "${OUTPUT}" ]; then
+            echo "::error::DB integrity anomaly rows detected!"
+            docker exec ees_ci_mssql "${SQLCMD}" -S localhost -U sa -P "${MSSQL_SA_PASSWORD}" ${SQLCMD_FLAGS} -b -d EES_LOCAL -i /tmp/ci-db-anomalies.sql
+            exit 1
+          fi
+          echo "Gate 1 Passed: 0 DB anomaly rows across checks 1..6 and 7-1."
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: "Gate 2: API Regression (Newman / Postman)"
+        id: gate_api
+        working-directory: project-1-ees/api-testing
+        env:
+          EES_ADMIN_PASSWORD: ${{ secrets.EES_ADMIN_PASSWORD }}
+          EES_USER_PASSWORD: ${{ secrets.EES_USER_PASSWORD }}
+        run: |
+          mkdir -p reports
+          npx --yes newman run postman/ees-api-collection.json \
+            -e postman/ees-local.environment.example.json \
+            --env-var "baseUrl=http://localhost:8080" \
+            --env-var "adminPassword=${EES_ADMIN_PASSWORD}" \
+            --env-var "userPassword=${EES_USER_PASSWORD}" \
+            -r cli,json \
+            --reporter-json-export reports/newman-result.json
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: project-1-ees/e2e-playwright/requirements.txt
+
+      - name: "Gate 3: E2E Regression (Playwright)"
+        id: gate_e2e
+        working-directory: project-1-ees/e2e-playwright
+        env:
+          EES_BASE_URL: http://localhost:8080
+          EES_ADMIN_PASSWORD: ${{ secrets.EES_ADMIN_PASSWORD }}
+          EES_USER_PASSWORD: ${{ secrets.EES_USER_PASSWORD }}
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          playwright install --with-deps chromium
+          pytest --tracing=retain-on-failure
+
+      - name: Set up k6
+        uses: grafana/setup-k6-action@v1
+
+      - name: "Gate 4: Performance Smoke (k6)"
+        id: gate_k6
+        env:
+          BASE_URL: http://localhost:8080
+          EES_ADMIN_PASSWORD: ${{ secrets.EES_ADMIN_PASSWORD }}
+          EES_USER_PASSWORD: ${{ secrets.EES_USER_PASSWORD }}
+          SUMMARY_OUT: project-1-ees/performance-testing/reports/k6-smoke-summary.json
+        run: |
+          mkdir -p project-1-ees/performance-testing/reports
+          k6 run project-1-ees/performance-testing/scripts/smoke.js
+
+      - name: Publish Quality Gate Summary
+        if: always()
+        run: |
+          {
+            echo "## EES Full-Stack Quality Gate Summary"
+            echo ""
+            echo "| Gate | Tool | Outcome |"
+            echo "| :--- | :--- | :---: |"
+            echo "| Gate 1: DB Integrity | MSSQL \`sqlcmd\` (checks 1~6, 7-1) | \`${{ steps.gate_db.outcome }}\` |"
+            echo "| Gate 2: API Regression | Newman (25 req / 37 assert) | \`${{ steps.gate_api.outcome }}\` |"
+            echo "| Gate 3: E2E Regression | Playwright (13 tests) | \`${{ steps.gate_e2e.outcome }}\` |"
+            echo "| Gate 4: Performance Smoke | k6 (3 VUs, 15s, p95<500ms) | \`${{ steps.gate_k6.outcome }}\` |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Quality Gate Artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ees-quality-gate-artifacts
+          path: |
+            project-1-ees/api-testing/reports/
+            project-1-ees/e2e-playwright/reports/
+            project-1-ees/e2e-playwright/test-results/
+            project-1-ees/performance-testing/reports/
+            /tmp/spring-boot.log
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Stop App & Remove Isolated MSSQL Container
+        if: always()
+        run: |
+          if [ -n "${APP_PID:-}" ]; then kill "${APP_PID}" 2>/dev/null || true; fi
+          docker rm -f ees_ci_mssql 2>/dev/null || true

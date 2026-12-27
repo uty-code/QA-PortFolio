@@ -15,7 +15,7 @@
 
 | 프로젝트 | 대상 | 검증 영역 | 상태 |
 | :--- | :--- | :--- | :--- |
-| **[Project 1](./project-1-ees/)** | [EES 사원 평가 시스템](https://github.com/uty-code/eval-project) | 수동 TC 28건(ISTQB 4대 기법) · Jira 결함 10건(Done 2 · Open 8) · Postman/Newman API · MSSQL 정합성 · Playwright E2E | 완료 (TC 28건: `Pass 17 · Fail 10 · Blocked 1` · 결함 10건(`Done 2`) · API 37 Assert · Playwright `13 passed`) |
+| **[Project 1](./project-1-ees/)** | [EES 사원 평가 시스템](https://github.com/uty-code/eval-project) | 수동 TC 28건(ISTQB 4대 기법) · Jira 결함 10건(Done 2 · Open 8) · Postman/Newman API · MSSQL 정합성 · Playwright E2E · **`k6` 성능/동시성** · **4단계 CI Quality Gate** | 완료 (API 37 Assert · Playwright `13 passed` · `k6 p95 -24.3%` · `R-06` 중복 INSERT `40행` 실증) |
 | **[Project 2](./project-2-mycle/)** | 마이클(Mycle) iOS 상용 앱 (`iPhone 15`) | 명세 기반 블랙박스 TC 25건 · 탐색적 테스트(모바일 인증 레이스 컨디션 · AI 챗봇 가드레일 우회 · 퍼널 이탈) · BVA · GIF/영상 | 완료 (TC 25건 · 결함 4건) |
 | **[Project 3](./project-3-ideon/)** | [IDEON (`sku-NLP-project/evaluation`)](https://github.com/sku-NLP-project/evaluation) | 3레포 팀 협업 AI 기획 챗봇 품질 평가 · `dev`/`eval`/`holdout` 분리 · PR별 A/B 회귀 검증 | 완료 (Holdout F1 `53.3% → 86.7%`, 오탐 `-60%`) |
 
@@ -26,6 +26,7 @@
 | **테스트 설계 · 관리** | ISTQB FL 기법 (EP / BVA / 결정 테이블 / 상태 전이), SBTM 탐색적 테스트, Jira Cloud, CSV/Markdown |
 | **E2E 자동화 · 리포팅** | Python 3.12, Pytest, Playwright (POM), `pytest-html`, GitHub Actions |
 | **API · DB 검증** | Postman, Newman (`npx newman`), Chrome DevTools, MSSQL (SQL) |
+| **성능 · CI/CD 검증** | `k6` v2.0.0, Docker MSSQL 2022, GitHub Actions (DB → API → E2E → k6 Quality Gate) |
 | **공통 기준 문서** | [QA 기준 및 기법 가이드 (`docs/qa-standards.md`)](./docs/qa-standards.md) |
 
 ## 디렉터리 구조
@@ -35,11 +36,14 @@ QA-PortFolio/
 ├── README.md
 ├── .gitignore
 ├── .github/workflows/
-│   └── e2e-playwright.yml          # Playwright 정적·수집·스모크 자동 검증 & 수동 스테이징 실행 워크플로우
+│   ├── e2e-playwright.yml          # Playwright 정적·수집·스모크 자동 검증 & 수동 스테이징 실행 워크플로우
+│   └── ci-quality-gate.yml         # MSSQL 2022 + eval-project 기동 후 DB → API → E2E → k6 4단계 Quality Gate
 ├── docs/
 │   └── qa-standards.md             # Severity/Priority 기준 & ISTQB 기법 가이드
 ├── project-1-ees/                  # Project 1: EES 풀사이클 QA
 │   ├── README.md
+│   ├── ci-seed/
+│   │   └── qa-seed.sql             # 격리 MSSQL(EES_LOCAL) 결정적 시드 SQL
 │   ├── manual-qa/
 │   │   ├── test-plan.md
 │   │   ├── test-cases/ees-test-cases.csv
@@ -51,6 +55,11 @@ QA-PortFolio/
 │   ├── db-validation/
 │   │   ├── mssql-integrity-checks.sql
 │   │   └── validation-report.md
+│   ├── performance-testing/        # k6 성능·부하·동시성 검증 스위트 & 실측 리포트
+│   │   ├── README.md
+│   │   ├── performance-report.md
+│   │   ├── lib/auth.js
+│   │   └── scripts/                # smoke.js, load-deadline.js, stress-concurrency.js
 │   └── e2e-playwright/             # Python + Pytest + Playwright (POM)
 │       ├── .env.example
 │       ├── README.md
