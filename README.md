@@ -1,5 +1,7 @@
 # QA Engineer Portfolio (Source Artifacts & Automation)
 
+[![Playwright E2E CI (Python)](https://github.com/uty-code/QA-PortFolio/actions/workflows/e2e-playwright.yml/badge.svg)](https://github.com/uty-code/QA-PortFolio/actions/workflows/e2e-playwright.yml)
+
 > **Notion 메인 포트폴리오:** [QA 포트폴리오 (Notion)](https://overjoyed-manager-d6d.notion.site/QA-436072048a6580d38cfed70bbf423dfb)  
 > **GitHub Profile:** https://github.com/uty-code
 
